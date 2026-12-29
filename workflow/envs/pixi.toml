@@ -6,7 +6,7 @@ exclude-newer = "7d"
 
 [dependencies]
 python = "3.12.*"
-polars = ">=1.43,<2"
+polars = ">=2.2"
 python-slugify = ">=8.0.4"
 aria2 = "1.37.*"
 qsv = "14.0.*"

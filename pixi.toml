@@ -35,7 +35,7 @@ lint = "ruff check && ruff format --check && numpydoc lint workflow/scripts/*.py
 # Same Python packages as the rule env, so pytest can import the scripts.
 [feature.test.dependencies]
 python = "3.12.*"
-polars = ">=1.43,<2"
+polars = ">=2.2"
 python-slugify = ">=8.0.4"
 pytest = ">=8"
 
