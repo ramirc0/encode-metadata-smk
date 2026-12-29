@@ -22,5 +22,6 @@ default-resources:          # fallback for trivial rules
 
 set-resources:              # tune from benchmarks/ TSVs after a real run
   fetch_report: {mem_mb: 1024, runtime: 120}
+  complete_report: {mem_mb: 2048, runtime: 60}
   clean_report: {mem_mb: 2048, runtime: 60}
   report_parquet: {mem_mb: 32768, runtime: 60}

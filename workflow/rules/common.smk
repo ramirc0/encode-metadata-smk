@@ -82,8 +82,8 @@ def _fetch_list():
 FETCH = _fetch_list()
 
 
-def _netrc_flags():
-    """Return the aria2c credential flags from `config["netrc"]`.
+def _netrc_path():
+    """Return the netrc path from `config["netrc"]`, or None for anonymous.
 
     `false` fetches anonymously. `true` reads `~/.netrc`. A string is a netrc
     path. The file is checked at parse time because aria2c falls back to
@@ -91,8 +91,8 @@ def _netrc_flags():
 
     Returns
     -------
-    list of str
-        Flag tokens. Interpolate them with `:q`.
+    str or None
+        Netrc path, or None when the setting is `false`.
 
     Raises
     ------
@@ -104,7 +104,7 @@ def _netrc_flags():
     # --config netrc=... arrives as a string, not a YAML bool.
     toggle = str(setting).lower()
     if toggle == "false":
-        return ["--no-netrc=true"]
+        return None
     path = Path("~/.netrc" if toggle == "true" else setting).expanduser()
     if not path.is_file():
         raise WorkflowError(f"config['netrc']: {path} not found.")
@@ -117,10 +117,10 @@ def _netrc_flags():
         raise WorkflowError(
             f"config['netrc']: {path} has no machine www.encodeproject.org entry."
         )
-    return [f"--netrc-path={path}"]
+    return str(path)
 
 
-NETRC_FLAGS = _netrc_flags()
+NETRC = _netrc_path()
 
 
 wildcard_constraints:

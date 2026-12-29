@@ -13,6 +13,7 @@ table records the URL, fetch time, byte count and SHA-256 of every report.
 config/reports.tsv     report_id + url, one row per ENCODE object type
       |
 fetch_report           aria2c -> results/<run_id>/reports/<report>.raw.tsv
+complete_report        fetch the rows the portal left out, or fail
 clean_report           strip banner line, qsv fmt -> reports/<report>.tsv
 report_parquet         snake_case columns -> parquets/<report>.parquet
       |
@@ -47,6 +48,17 @@ snakemake --profile profiles/local --dag -q --config 'fetch=[annotation,experime
 - Column names spell out `%` as `pct` and `#` as `num` before slugifying. Plain
   slugify drops both and merges `% of chimeric reads` with `# of chimeric reads`.
   Any remaining collision gets a `_2` suffix.
+
+### Completeness
+
+ENCODE's `report.tsv` can stop early and still answer HTTP 200. On 2026-12-29 it
+sent 264 of 457 `image` rows and none of 421 `reference_epigenome` rows.
+`complete_report` compares each report with the portal's object count, fetches
+the missing rows in small batches, and fails if any are still missing.
+`<report>.raw.tsv` keeps the original response.
+
+The sheet lists every portal type except `RNAExpression`. ENCODE has disabled
+that endpoint.
 
 ### Access mode
 

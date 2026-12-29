@@ -9,7 +9,7 @@ rule fetch_report:
     params:
         url=lambda w: URL_OF[w.report],
         outdir=f"{OUTDIR}/reports",
-        netrc=NETRC_FLAGS,
+        netrc=[f"--netrc-path={NETRC}"] if NETRC else ["--no-netrc=true"],
     log:
         f"{LOGDIR}/fetch_report/{{report}}.txt",
     benchmark:
@@ -37,10 +37,41 @@ rule fetch_report:
         """
 
 
+# The portal can truncate a report and still answer HTTP 200.
+rule complete_report:
+    input:
+        f"{OUTDIR}/reports/{{report}}.raw.tsv",
+    output:
+        temp(f"{OUTDIR}/reports/{{report}}.complete.tsv"),
+    params:
+        url=lambda w: URL_OF[w.report],
+        netrc=["--netrc", NETRC] if NETRC else [],
+    log:
+        f"{LOGDIR}/complete_report/{{report}}.txt",
+    benchmark:
+        f"{BENCHDIR}/complete_report/{{report}}.tsv",
+    resources:
+        encode_api=1,
+    software:
+        SOFTWARE_ENV
+    shell:
+        r"""
+        exec >{log:q} 2>&1
+
+        python {workflow.basedir:q}/scripts/complete_report.py \
+            --url {params.url:q} \
+            {params.netrc:q} \
+            --input {input:q} \
+            --output {output:q}
+
+        sync {output:q}
+        """
+
+
 # ENCODE prefixes every report with a one-line metadata banner above the header.
 rule clean_report:
     input:
-        f"{OUTDIR}/reports/{{report}}.raw.tsv",
+        f"{OUTDIR}/reports/{{report}}.complete.tsv",
     output:
         f"{OUTDIR}/reports/{{report}}.tsv",
     log:
