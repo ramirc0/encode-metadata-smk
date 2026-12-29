@@ -8,6 +8,7 @@ rule fetch_report:
         f"{OUTDIR}/reports/{{report}}.raw.tsv",
     params:
         url=lambda w: URL_OF[w.report],
+        outdir=f"{OUTDIR}/reports",
         netrc=NETRC_FLAGS,
     log:
         f"{LOGDIR}/fetch_report/{{report}}.txt",
@@ -19,10 +20,10 @@ rule fetch_report:
         SOFTWARE_ENV
     shell:
         r"""
-        exec &> >(tee {log:q})
+        exec >{log:q} 2>&1
 
         aria2c {params.url:q} \
-            --dir {OUTDIR:q}/reports \
+            --dir {params.outdir:q} \
             --out {wildcards.report:q}.raw.tsv \
             {params.netrc:q} \
             --continue=true \
@@ -31,6 +32,8 @@ rule fetch_report:
             --min-split-size=1M \
             --auto-file-renaming=false \
             --allow-overwrite=true
+
+        sync {output:q}
         """
 
 
@@ -48,13 +51,15 @@ rule clean_report:
         SOFTWARE_ENV
     shell:
         r"""
-        exec &> >(tee {log:q})
+        exec >{log:q} 2>&1
 
         tail -n +2 {input:q} \
             | qsv fmt \
                 --delimiter '\t' \
                 --out-delimiter '\t' \
             > {output:q}
+
+        sync {output:q}
         """
 
 
@@ -71,9 +76,11 @@ rule report_parquet:
         SOFTWARE_ENV
     shell:
         r"""
-        exec &> >(tee {log:q})
+        exec >{log:q} 2>&1
 
-        python workflow/scripts/report_to_parquet.py \
+        python {workflow.basedir:q}/scripts/report_to_parquet.py \
             --input {input:q} \
             --output {output:q}
+
+        sync {output:q}
         """

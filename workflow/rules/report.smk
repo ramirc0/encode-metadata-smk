@@ -19,14 +19,16 @@ rule provenance:
         SOFTWARE_ENV
     shell:
         r"""
-        exec &> >(tee {log:q})
+        exec >{log:q} 2>&1
 
-        python workflow/scripts/provenance.py \
+        python {workflow.basedir:q}/scripts/provenance.py \
             --raw {input.raw:q} \
             --parquet {input.parquets:q} \
             --sheet {params.sheet:q} \
             --run-id {params.run_id:q} \
             --output {output:q}
+
+        sync {output:q}
         """
 
 
@@ -46,9 +48,9 @@ rule summary_card:
         SOFTWARE_ENV
     shell:
         r"""
-        exec &> >(tee {log:q})
+        exec >{log:q} 2>&1
 
-        python workflow/scripts/summary_card.py \
+        python {workflow.basedir:q}/scripts/summary_card.py \
             --provenance {input:q} \
             --run-id {params.run_id:q} \
             --output {output.source:q}
@@ -58,4 +60,6 @@ rule summary_card:
             --ppi 200 \
             {output.source:q} \
             {output.card:q}
+
+        sync {output:q}
         """
