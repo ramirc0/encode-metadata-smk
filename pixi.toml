@@ -4,19 +4,29 @@
 name = "encode-metadata-smk"
 channels = ["conda-forge"]
 platforms = ["linux-64"]
+exclude-newer = "7d"
 
 [dependencies]
 python = "3.13.*"
 polars = "*"
 
 [pypi-dependencies]
-snakemake = { git = "https://github.com/snakemake/snakemake.git", rev = "5bf5e21b0d0e7e65e247c1f2c61c1a4f74a1a752" }
-snakemake-software-deployment-plugin-pixi = { git = "https://github.com/cademirch/snakemake-software-deployment-plugin-pixi.git", rev = "315e0f3113daefc2dfeda3a48777cd1acb2707e0" }
-snakemake-executor-plugin-slurm = "==2.8.0"
-snakemake-executor-plugin-slurm-jobstep = "==0.6.1"
+snakemake = { git = "https://github.com/snakemake/snakemake.git", rev = "4bea323113c0037a06e6d1a4d887e023c51c1bc3" }
+snakemake-software-deployment-plugin-pixi = { git = "https://github.com/cademirch/snakemake-software-deployment-plugin-pixi.git", rev = "0bdce9248347123de5d130e8ebf2e1c930f597a7" }
+snakemake-executor-plugin-slurm = { git = "https://github.com/snakemake/snakemake-executor-plugin-slurm.git", rev = "1e3b84feb388c70046da9a000a1a61dfa4c1de3c" }
+snakemake-executor-plugin-slurm-jobstep = "==0.6.2"
+
+[tasks]
+# Two reports, fetched anonymously from the live ENCODE API.
+smoke = "snakemake --snakefile workflow/Snakefile --directory .tests/integration --profile profiles/local --cores 2 --forceall"
+
+# Targets must precede --config, so they ride in the second argument, not after `--`.
+[tasks.slurm]
+args = ["run_id", { arg = "snakemake_args", default = "" }]
+cmd = "snakemake {{ snakemake_args }} --profile profiles/slurm --slurm-jobname-prefix {{ run_id }} --config run_id={{ run_id }}"
 
 [feature.lint.dependencies]
-ruff = ">=0.16.9,<0.17"
+ruff = ">=0.17,<0.18"
 numpydoc = ">=1.11.0,<2"
 
 [feature.lint.tasks]
@@ -35,3 +45,12 @@ test = "pytest"
 [environments]
 lint = { features = ["lint"], no-default-feature = true }
 test = { features = ["test"], no-default-feature = true }
+
+[exclude-newer]
+ca-certificates = "0d"
+certifi = "0d"
+pip = "0d"
+
+[pypi-exclude-newer]
+certifi = "0d"
+pip = "0d"

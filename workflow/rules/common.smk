@@ -16,8 +16,14 @@ OUTDIR = f"{RESULTS}/{RUN_ID}"          # one immutable directory per ENCODE sna
 LOGDIR = f"logs/{RUN_ID}"
 BENCHDIR = f"benchmarks/{RUN_ID}"
 
-# The workspace path is relative to the rule file. Every rule file sits in rules/.
-SOFTWARE_ENV = pixi(workspace="../envs", env=config["pixi_env"], locked=True)
+# The manifest path is relative to the rule file. Every rule file sits in rules/.
+SOFTWARE_ENV = pixi(manifest="../envs/pixi.toml", env=config["pixi_env"], locked=True)
+
+
+# The pixi plugin installs the env inside each job. Parallel SLURM jobs then race
+# on a fresh or relocked env, so install it once before any job starts.
+onstart:
+    shell("pixi install --manifest-path {workflow.basedir:q}/envs/pixi.toml --all --locked")
 
 
 _SHEET = Path(config["reports"])

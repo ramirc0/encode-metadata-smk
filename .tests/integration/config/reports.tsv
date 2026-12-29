@@ -1,0 +1,3 @@
+report_id	url
+award	https://www.encodeproject.org/report.tsv?type=Award&field=%40id&field=title&field=name&field=project&field=rfa&field=status&field=url&field=uuid&field=schema_version&field=description&field=milestones&field=start_date&field=end_date&field=pi&field=viewing_group&field=component&field=%40type
+lab	https://www.encodeproject.org/report.tsv?type=Lab&field=%40id&field=title&field=name&field=status&field=url&field=uuid&field=schema_version&field=pi&field=awards&field=institute_label&field=institute_name&field=address1&field=address2&field=city&field=state&field=country&field=postal_code&field=fax&field=phone1&field=phone2&field=%40type

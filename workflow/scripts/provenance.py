@@ -6,7 +6,7 @@ bytes it came from.
 
 import argparse
 import hashlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import polars as pl
@@ -79,9 +79,7 @@ def main(argv=None):
                 "run_id": args.run_id,
                 "report_id": report_id,
                 "url": urls[report_id],
-                "fetched_at": datetime.fromtimestamp(
-                    stat.st_mtime, timezone.utc
-                ).isoformat(),
+                "fetched_at": datetime.fromtimestamp(stat.st_mtime, UTC).isoformat(),
                 "bytes": stat.st_size,
                 "sha256": sha256(raw),
                 "rows": parquet.select(pl.len()).collect().item(),
