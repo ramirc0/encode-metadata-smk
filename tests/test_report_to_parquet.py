@@ -53,3 +53,16 @@ def test_colliding_reports_now_convert(tmp_path, headers):
     main(["--input", str(source), "--output", str(out)])
 
     assert len(set(pl.read_parquet(out).columns)) == 2
+
+
+def test_report_without_rows_keeps_its_columns(tmp_path):
+    """The portal returns only a header for a type that has no objects."""
+    source = tmp_path / "report.tsv"
+    source.write_text("ID\tStatus\n")
+    out = tmp_path / "report.parquet"
+
+    main(["--input", str(source), "--output", str(out)])
+
+    df = pl.read_parquet(out)
+    assert df.shape == (0, 2)
+    assert df.columns == ["id", "status"]
